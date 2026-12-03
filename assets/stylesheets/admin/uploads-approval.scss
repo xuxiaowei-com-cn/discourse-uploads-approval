@@ -97,10 +97,21 @@
     td {
       vertical-align: top;
     }
+
+    td.uploads-approval__preview-cell {
+      padding: 0;
+    }
   }
 
   &__preview-cell {
-    width: 8rem;
+    width: 6rem;
+    min-width: 6rem;
+    padding: 0;
+  }
+
+  &__id {
+    white-space: nowrap;
+    font-variant-numeric: tabular-nums;
   }
 
   &__preview-link {
@@ -109,6 +120,7 @@
   }
 
   &__thumb {
+    box-sizing: border-box;
     width: 6rem;
     height: 6rem;
     object-fit: cover;

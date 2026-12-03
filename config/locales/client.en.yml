@@ -48,6 +48,7 @@ en:
         scan_failed: "Scan failed: %{error}"
         columns:
           preview: "Preview"
+          id: "Upload ID"
           file: "File"
           uploader: "Uploader"
           uploaded_at: "Uploaded"

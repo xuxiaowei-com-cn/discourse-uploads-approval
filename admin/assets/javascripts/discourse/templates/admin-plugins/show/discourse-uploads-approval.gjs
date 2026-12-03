@@ -170,6 +170,7 @@ export default <template>
         <thead>
           <tr>
             <th>{{i18n "uploads_approval.admin.columns.preview"}}</th>
+            <th class="uploads-approval__id">{{i18n "uploads_approval.admin.columns.id"}}</th>
             <th>{{i18n "uploads_approval.admin.columns.file"}}</th>
             <th>{{i18n "uploads_approval.admin.columns.uploader"}}</th>
             <th>{{i18n "uploads_approval.admin.columns.uploaded_at"}}</th>
@@ -192,6 +193,8 @@ export default <template>
                   <span class="uploads-approval__file-icon">{{upload.extension}}</span>
                 {{/if}}
               </td>
+
+              <td class="uploads-approval__id">{{upload.id}}</td>
 
               <td>
                 {{#if upload.file_deleted}}

@@ -48,6 +48,7 @@ zh_CN:
         scan_failed: "扫描失败：%{error}"
         columns:
           preview: "预览"
+          id: "上传 ID"
           file: "文件"
           uploader: "上传者"
           uploaded_at: "上传时间"
