@@ -42,6 +42,7 @@ module ::DiscourseUploadsApproval
                stats: stats,
                scan: HistoryScanner.status,
                allow_file_deletion: SiteSetting.uploads_approval_allow_file_deletion,
+               allow_notify_uploader: SiteSetting.uploads_approval_allow_notify_uploader,
                reject_reason_required: SiteSetting.uploads_approval_reject_reason_required,
              }
     end
@@ -70,6 +71,8 @@ module ::DiscourseUploadsApproval
     def reject
       upload = Upload.find(params[:upload_id])
       reason = params[:reason].to_s.strip
+      delete_file = ActiveModel::Type::Boolean.new.cast(params[:delete_file])
+      notify_uploader = ActiveModel::Type::Boolean.new.cast(params[:notify_uploader])
 
       if SiteSetting.uploads_approval_reject_reason_required && reason.blank?
         return(
@@ -77,8 +80,46 @@ module ::DiscourseUploadsApproval
         )
       end
 
+      if delete_file && !SiteSetting.uploads_approval_allow_file_deletion
+        return(
+          render_json_error(
+            I18n.t("uploads_approval.errors.file_deletion_disabled"),
+            status: 403,
+          )
+        )
+      end
+
       review = Review.reject!(upload, current_user, reason: reason)
-      render json: { success: true, upload: serialize_upload(upload, review) }
+
+      delete_error = nil
+      if delete_file
+        begin
+          review.delete_file!(current_user, reason: reason)
+        rescue => e
+          delete_error = e.message
+          Rails.logger.warn(
+            "[uploads_approval] failed to delete file while rejecting upload #{upload.id}: #{e.class}: #{e.message}",
+          )
+        end
+      end
+
+      notified = false
+      if notify_uploader && SiteSetting.uploads_approval_allow_notify_uploader
+        notified =
+          Notifier.notify_rejected(
+            upload,
+            reviewer: current_user,
+            reason: reason,
+            file_deleted: review.reload.file_deleted?,
+          )
+      end
+
+      render json: {
+               success: true,
+               upload: serialize_upload(upload, review),
+               notified: notified,
+               delete_error: delete_error,
+             }
     rescue ActiveRecord::RecordInvalid => e
       render_json_error(e.record.errors.full_messages.join(", "), status: 422)
     end

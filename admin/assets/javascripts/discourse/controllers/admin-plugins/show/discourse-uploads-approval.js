@@ -64,6 +64,14 @@ export default class AdminPluginsShowDiscourseUploadsApprovalController extends 
     );
   }
 
+  get allowNotifyUploader() {
+    return (
+      this.data?.allow_notify_uploader ??
+      this.model?.allow_notify_uploader ??
+      true
+    );
+  }
+
   get scanState() {
     return this.scan ?? this.data?.scan ?? this.model?.scan ?? { state: "idle" };
   }
@@ -230,8 +238,18 @@ export default class AdminPluginsShowDiscourseUploadsApprovalController extends 
     this.modal.show(RejectUploadModal, {
       model: {
         reasonRequired: this.rejectReasonRequired,
-        onReject: async (reason) => {
-          await this.performAction(upload, "reject", { reason });
+        allowFileDeletion: this.allowFileDeletion && !upload.file_deleted,
+        notifyUploaderAvailable: this.allowNotifyUploader && !!upload.user,
+        onReject: async (options) => {
+          const result = await this.performAction(upload, "reject", {
+            reason: options.reason,
+            delete_file: options.deleteFile,
+            notify_uploader: options.notifyUploader,
+          });
+
+          if (result?.delete_error) {
+            this.dialog.alert(result.delete_error);
+          }
         },
       },
     });
@@ -265,13 +283,15 @@ export default class AdminPluginsShowDiscourseUploadsApprovalController extends 
   async performAction(upload, action, data = {}) {
     try {
       this.busyUploadId = upload.id;
-      await ajax(`${API}/uploads/${upload.id}/${action}.json`, {
+      const result = await ajax(`${API}/uploads/${upload.id}/${action}.json`, {
         type: "POST",
         data,
       });
       await this.load(this.page);
+      return result;
     } catch (error) {
       popupAjaxError(error);
+      return null;
     } finally {
       this.busyUploadId = null;
     }

@@ -56,6 +56,10 @@ plugins:
     default: false
     client: false
 
+  uploads_approval_allow_notify_uploader:
+    default: true
+    client: false
+
   uploads_approval_page_size:
     default: 50
     min: 10

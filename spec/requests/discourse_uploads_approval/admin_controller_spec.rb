@@ -16,6 +16,7 @@ RSpec.describe "Uploads approval admin API" do
     SiteSetting.uploads_approval_exempt_extensions = ""
     SiteSetting.uploads_approval_review_scope = "all"
     SiteSetting.uploads_approval_allow_file_deletion = false
+    SiteSetting.uploads_approval_allow_notify_uploader = true
   end
 
   describe "GET /admin/plugins/discourse-uploads-approval/api/uploads" do
@@ -71,6 +72,36 @@ RSpec.describe "Uploads approval admin API" do
       expect(response.status).to eq(200)
       review = DiscourseUploadsApproval::Review.find_by(upload_id: upload.id)
       expect(review).to have_attributes(status: "rejected", reject_reason: "违规内容")
+    end
+
+    it "can delete the file and notify the uploader when rejecting" do
+      SiteSetting.uploads_approval_allow_file_deletion = true
+      Discourse.store.expects(:remove_upload).with(upload)
+      DiscourseUploadsApproval::Notifier.expects(:notify_rejected).returns(true)
+
+      post "/admin/plugins/discourse-uploads-approval/api/uploads/#{upload.id}/reject.json",
+           params: {
+             reason: "违规内容",
+             delete_file: true,
+             notify_uploader: true,
+           }
+
+      expect(response.status).to eq(200)
+      review = DiscourseUploadsApproval::Review.find_by(upload_id: upload.id)
+      expect(review.status).to eq("rejected")
+      expect(review.file_deleted?).to eq(true)
+      expect(response.parsed_body["notified"]).to eq(true)
+    end
+
+    it "refuses to delete the file when file deletion is disabled" do
+      post "/admin/plugins/discourse-uploads-approval/api/uploads/#{upload.id}/reject.json",
+           params: {
+             reason: "违规内容",
+             delete_file: true,
+           }
+
+      expect(response.status).to eq(403)
+      expect(DiscourseUploadsApproval::Review.find_by(upload_id: upload.id)).to be_nil
     end
 
     it "reopens a reviewed upload" do

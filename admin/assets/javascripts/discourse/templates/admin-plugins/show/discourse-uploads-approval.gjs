@@ -296,16 +296,18 @@ export default <template>
                   />
                 {{/if}}
 
-                {{#if @controller.allowFileDeletion}}
-                  {{#unless upload.file_deleted}}
-                    <DButton
-                      @action={{fn @controller.deleteFile upload}}
-                      @disabled={{eq @controller.busyUploadId upload.id}}
-                      @icon="trash-can"
-                      @label="uploads_approval.admin.delete_file"
-                      class="btn-danger btn-small"
-                    />
-                  {{/unless}}
+                {{#if (eq upload.status "rejected")}}
+                  {{#if @controller.allowFileDeletion}}
+                    {{#unless upload.file_deleted}}
+                      <DButton
+                        @action={{fn @controller.deleteFile upload}}
+                        @disabled={{eq @controller.busyUploadId upload.id}}
+                        @icon="trash-can"
+                        @label="uploads_approval.admin.delete_file"
+                        class="btn-danger btn-small"
+                      />
+                    {{/unless}}
+                  {{/if}}
                 {{/if}}
               </td>
             </tr>

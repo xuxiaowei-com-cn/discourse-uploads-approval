@@ -4,6 +4,18 @@ en:
     errors:
       reason_required: "A rejection reason is required."
       file_deletion_disabled: "File deletion is not enabled for this site."
+    notifications:
+      rejected:
+        title: "Your uploaded file was not approved"
+        body: |
+          Your uploaded file **%{filename}** was not approved.
+
+          Reason: %{reason}
+
+          %{file_status}
+        file_deleted: "The file has been deleted."
+        file_kept: "The file remains on the site."
+        no_reason: "No specific reason was provided."
   site_settings:
     uploads_approval_enabled: "Enable independent upload review. Uploads are only given a review record; upload files, post content, file visibility, and the post review queue are unchanged."
     uploads_approval_exempt_staff: "Exempt uploads made by admins and moderators."
@@ -14,5 +26,6 @@ en:
     uploads_approval_review_scope: "Which uploads need review. <code>all</code> covers every user upload; <code>images</code> covers images only; <code>attachments</code> covers non-image attachments only."
     uploads_approval_reject_reason_required: "Require a reason when rejecting an upload."
     uploads_approval_allow_file_deletion: "Allow reviewers to explicitly delete the uploaded file from the review page. Referencing posts may then show broken media. Disabled by default."
+    uploads_approval_allow_notify_uploader: "Allow reviewers to optionally notify the uploader when rejecting an upload. Notifications are sent as a system private message. Enabled by default."
     uploads_approval_page_size: "Number of uploads shown per page in the upload review page."
     uploads_approval_scan_batch_size: "Number of historical uploads processed per background job batch."

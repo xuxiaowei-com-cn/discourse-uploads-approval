@@ -4,6 +4,18 @@ zh_CN:
     errors:
       reason_required: "请填写拒绝原因。"
       file_deletion_disabled: "站点未启用上传文件删除功能。"
+    notifications:
+      rejected:
+        title: "您上传的文件未通过审核"
+        body: |
+          您上传的文件 **%{filename}** 未通过审核。
+
+          审核原因：%{reason}
+
+          %{file_status}
+        file_deleted: "该文件已被删除。"
+        file_kept: "该文件仍保留在站点中。"
+        no_reason: "未填写具体原因。"
   site_settings:
     uploads_approval_enabled: "启用独立的上传审核。上传成功后仅登记审核记录，不改变上传文件、帖子内容、文件可见性或帖子审核队列。"
     uploads_approval_exempt_staff: "管理员和版主的上传免审。"
@@ -14,5 +26,6 @@ zh_CN:
     uploads_approval_review_scope: "需要审核的文件范围。<code>all</code> 为全部用户上传；<code>images</code> 仅图片；<code>attachments</code> 仅非图片附件。"
     uploads_approval_reject_reason_required: "拒绝上传时是否必须填写拒绝原因。"
     uploads_approval_allow_file_deletion: "允许在审核页面显式删除上传文件。删除后引用该文件的帖子可能显示破图，默认关闭。"
+    uploads_approval_allow_notify_uploader: "允许在拒绝上传时选择通知上传者。通知通过系统私信发送，默认开启该选项。"
     uploads_approval_page_size: "上传审核页面每页显示的数量。"
     uploads_approval_scan_batch_size: "扫描历史上传时每个后台任务批次处理的数量。"

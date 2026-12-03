@@ -31,6 +31,7 @@ after_initialize do
   require_relative "lib/discourse_uploads_approval/classifier"
   require_relative "lib/discourse_uploads_approval/query"
   require_relative "lib/discourse_uploads_approval/history_scanner"
+  require_relative "lib/discourse_uploads_approval/notifier"
   require_relative "lib/discourse_uploads_approval/registrar"
   require_relative "lib/discourse_uploads_approval/upload_extension"
   require_relative "lib/discourse_uploads_approval/uploads_controller_extension"

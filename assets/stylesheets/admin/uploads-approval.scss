@@ -220,4 +220,29 @@
     width: 100%;
     min-height: 8rem;
   }
+
+  &__hint {
+    margin: 0.25rem 0 0.75rem;
+    color: var(--primary-medium);
+    font-size: var(--font-down-1);
+  }
+
+  &__option {
+    margin-top: 0.75rem;
+
+    label {
+      display: flex;
+      align-items: center;
+      gap: 0.5rem;
+      font-weight: 600;
+    }
+
+    input[type="checkbox"] {
+      margin: 0;
+    }
+
+    &__hint {
+      margin-bottom: 0;
+    }
+  }
 }
