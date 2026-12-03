@@ -1,0 +1,18 @@
+zh_CN:
+  uploads_approval:
+    title: "上传审核"
+    errors:
+      reason_required: "请填写拒绝原因。"
+      file_deletion_disabled: "站点未启用上传文件删除功能。"
+  site_settings:
+    uploads_approval_enabled: "启用独立的上传审核。上传成功后仅登记审核记录，不改变上传文件、帖子内容、文件可见性或帖子审核队列。"
+    uploads_approval_exempt_staff: "管理员和版主的上传免审。"
+    uploads_approval_exempt_groups: "这些用户组的成员上传的文件免审。"
+    uploads_approval_exempt_usernames: "这些用户名的上传免审，使用逗号、空格、分号或 <code>|</code> 分隔。"
+    uploads_approval_exempt_min_trust_level: "信任等级大于等于此值的用户上传免审。选择 <code>none</code> 表示不按信任等级豁免。"
+    uploads_approval_exempt_extensions: "这些扩展名的文件免审，使用逗号、空格或换行分隔，例如 <code>gif,svg</code>。"
+    uploads_approval_review_scope: "需要审核的文件范围。<code>all</code> 为全部用户上传；<code>images</code> 仅图片；<code>attachments</code> 仅非图片附件。"
+    uploads_approval_reject_reason_required: "拒绝上传时是否必须填写拒绝原因。"
+    uploads_approval_allow_file_deletion: "允许在审核页面显式删除上传文件。删除后引用该文件的帖子可能显示破图，默认关闭。"
+    uploads_approval_page_size: "上传审核页面每页显示的数量。"
+    uploads_approval_scan_batch_size: "扫描历史上传时每个后台任务批次处理的数量。"

@@ -1,0 +1,69 @@
+plugins:
+  uploads_approval_enabled:
+    default: false
+    client: false
+
+  uploads_approval_exempt_staff:
+    default: true
+    client: false
+
+  uploads_approval_exempt_groups:
+    type: group_list
+    list_type: compact
+    default: ""
+    allow_any: false
+    client: false
+
+  uploads_approval_exempt_usernames:
+    default: ""
+    textarea: true
+    client: false
+
+  # "none" disables trust-level exemptions. A numeric value exempts users whose
+  # trust level is greater than or equal to that value.
+  uploads_approval_exempt_min_trust_level:
+    default: "none"
+    type: enum
+    choices:
+      - none
+      - "0"
+      - "1"
+      - "2"
+      - "3"
+      - "4"
+    client: false
+
+  # Comma/space/newline separated extensions, for example: gif,svg
+  uploads_approval_exempt_extensions:
+    default: ""
+    textarea: true
+    client: false
+
+  uploads_approval_review_scope:
+    default: "all"
+    type: enum
+    choices:
+      - all
+      - images
+      - attachments
+    client: false
+
+  uploads_approval_reject_reason_required:
+    default: true
+    client: false
+
+  uploads_approval_allow_file_deletion:
+    default: false
+    client: false
+
+  uploads_approval_page_size:
+    default: 50
+    min: 10
+    max: 200
+    client: false
+
+  uploads_approval_scan_batch_size:
+    default: 500
+    min: 50
+    max: 2000
+    client: false
