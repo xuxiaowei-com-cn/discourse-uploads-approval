@@ -1,6 +1,7 @@
 import { fn } from "@ember/helper";
 import { on } from "@ember/modifier";
 import DButton from "discourse/ui-kit/d-button";
+import UploadsApprovalPreview from "../../../components/uploads-approval-preview";
 import DPageSubheader from "discourse/ui-kit/d-page-subheader";
 import dFormatDate from "discourse/ui-kit/helpers/d-format-date";
 import { i18n } from "discourse-i18n";
@@ -186,14 +187,7 @@ export default <template>
                       "uploads_approval.admin.file_deleted"
                     }}</span>
                 {{else if upload.image}}
-                  <a href={{upload.url}} target="_blank" rel="noopener noreferrer">
-                    <img
-                      class="uploads-approval__thumb"
-                      src={{upload.url}}
-                      alt={{upload.original_filename}}
-                      loading="lazy"
-                    />
-                  </a>
+                  <UploadsApprovalPreview @upload={{upload}} />
                 {{else}}
                   <span class="uploads-approval__file-icon">{{upload.extension}}</span>
                 {{/if}}

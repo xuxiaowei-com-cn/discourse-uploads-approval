@@ -103,6 +103,11 @@
     width: 8rem;
   }
 
+  &__preview-link {
+    display: block;
+    line-height: 0;
+  }
+
   &__thumb {
     width: 6rem;
     height: 6rem;
@@ -110,6 +115,7 @@
     border-radius: 6px;
     border: 1px solid var(--primary-low);
     background: var(--primary-very-low);
+    cursor: zoom-in;
   }
 
   &__file-icon {
