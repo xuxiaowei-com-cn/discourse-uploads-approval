@@ -10,6 +10,8 @@ en:
         body: |
           Your uploaded file **%{filename}** was not approved.
 
+          File URL: [%{url}](%{url})
+
           Reason: %{reason}
 
           %{file_status}

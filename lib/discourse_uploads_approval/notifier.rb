@@ -28,6 +28,7 @@ module ::DiscourseUploadsApproval
             I18n.t(
               "uploads_approval.notifications.rejected.body",
               filename: upload.original_filename,
+              url: relative_url(upload),
               reason: reason_text,
               file_status: file_status,
             ),
@@ -48,6 +49,20 @@ module ::DiscourseUploadsApproval
         "[uploads_approval] failed to notify uploader for upload #{upload&.id}: #{e.class}: #{e.message}",
       )
       false
+    end
+
+    # Never expose the site host in notifications; use the path only.
+    def relative_url(upload)
+      url = upload.url.presence || upload.short_path
+      return "" if url.blank?
+      return url if url.start_with?("/") && !url.start_with?("//")
+
+      uri = URI.parse(url)
+      path = uri.path.to_s
+      path = "#{path}?#{uri.query}" if uri.query.present?
+      path
+    rescue URI::Error
+      ""
     end
   end
 end

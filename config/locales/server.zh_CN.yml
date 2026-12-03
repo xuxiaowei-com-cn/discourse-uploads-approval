@@ -10,6 +10,8 @@ zh_CN:
         body: |
           您上传的文件 **%{filename}** 未通过审核。
 
+          文件地址：[%{url}](%{url})
+
           审核原因：%{reason}
 
           %{file_status}
