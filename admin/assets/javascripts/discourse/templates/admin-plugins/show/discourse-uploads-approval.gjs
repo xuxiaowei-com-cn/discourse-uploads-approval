@@ -271,7 +271,7 @@ export default <template>
                   <DButton
                     @action={{fn @controller.reject upload}}
                     @disabled={{eq @controller.busyUploadId upload.id}}
-                    @icon="times"
+                    @icon="xmark"
                     @label="uploads_approval.admin.reject"
                     class="btn-danger btn-small"
                   />
@@ -281,7 +281,7 @@ export default <template>
                   <DButton
                     @action={{fn @controller.reopen upload}}
                     @disabled={{eq @controller.busyUploadId upload.id}}
-                    @icon="rotate-left"
+                    @icon="arrow-rotate-left"
                     @label="uploads_approval.admin.reopen"
                     class="btn-default btn-small"
                   />
@@ -290,7 +290,7 @@ export default <template>
                   <DButton
                     @action={{fn @controller.reopen upload}}
                     @disabled={{eq @controller.busyUploadId upload.id}}
-                    @icon="rotate-left"
+                    @icon="arrow-rotate-left"
                     @label="uploads_approval.admin.reopen"
                     class="btn-default btn-small"
                   />
