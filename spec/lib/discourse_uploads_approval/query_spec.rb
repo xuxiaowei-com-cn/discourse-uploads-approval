@@ -44,6 +44,15 @@ RSpec.describe DiscourseUploadsApproval::Query do
     expect(needs_review_ids).to include(image.id)
   end
 
+  it "matches a partial username for live username search" do
+    partial = user.username.first(3)
+
+    ids = described_class.apply_filters(described_class.base, username: partial).pluck(:id)
+
+    expect(ids).to include(image.id, attachment.id)
+    expect(ids).not_to include(staff_upload.id)
+  end
+
   it "filters by file type" do
     images = described_class.apply_file_type(described_class.base, "images").pluck(:id)
     attachments = described_class.apply_file_type(described_class.base, "attachments").pluck(:id)

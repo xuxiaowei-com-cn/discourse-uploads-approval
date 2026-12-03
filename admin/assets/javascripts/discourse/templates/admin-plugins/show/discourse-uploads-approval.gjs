@@ -125,6 +125,7 @@ export default <template>
           value={{@controller.username}}
           placeholder={{i18n "uploads_approval.admin.filters.username"}}
           {{on "input" @controller.onUsernameInput}}
+          {{on "keydown" @controller.onUsernameKeydown}}
         />
       </label>
 

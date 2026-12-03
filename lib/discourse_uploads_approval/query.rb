@@ -33,7 +33,9 @@ module ::DiscourseUploadsApproval
       end
 
       if params[:username].present?
-        scope = scope.where("LOWER(users.username) = ?", params[:username].to_s.downcase)
+        username =
+          ActiveRecord::Base.sanitize_sql_like(params[:username].to_s.strip.first(100))
+        scope = scope.where("users.username ILIKE ?", "%#{username}%") if username.present?
       end
 
       if params[:q].present?

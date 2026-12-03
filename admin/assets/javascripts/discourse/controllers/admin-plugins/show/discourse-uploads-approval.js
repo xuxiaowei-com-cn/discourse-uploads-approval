@@ -25,6 +25,8 @@ export default class AdminPluginsShowDiscourseUploadsApprovalController extends 
   @tracked busyUploadId = null;
 
   scanTimer = null;
+  usernameSearchTimer = null;
+  loadSequence = 0;
 
   get uploads() {
     return this.data?.uploads ?? this.model?.uploads ?? [];
@@ -109,6 +111,7 @@ export default class AdminPluginsShowDiscourseUploadsApprovalController extends 
 
   @action
   async load(page = this.page) {
+    const sequence = ++this.loadSequence;
     const params = new URLSearchParams({
       status: this.status,
       file_type: this.fileType,
@@ -129,20 +132,28 @@ export default class AdminPluginsShowDiscourseUploadsApprovalController extends 
     }
 
     try {
-      this.data = await ajax(`${API}/uploads.json?${params.toString()}`);
+      const data = await ajax(`${API}/uploads.json?${params.toString()}`);
+      if (sequence !== this.loadSequence) {
+        return;
+      }
+      this.data = data;
       this.page = page;
     } catch (error) {
-      popupAjaxError(error);
+      if (sequence === this.loadSequence) {
+        popupAjaxError(error);
+      }
     }
   }
 
   @action
   applyFilters() {
+    this.cancelUsernameSearch();
     this.load(1);
   }
 
   @action
   resetFilters() {
+    this.cancelUsernameSearch();
     this.status = "needs_review";
     this.username = "";
     this.q = "";
@@ -165,6 +176,33 @@ export default class AdminPluginsShowDiscourseUploadsApprovalController extends 
   @action
   onUsernameInput(event) {
     this.username = event.target.value;
+    this.scheduleUsernameSearch();
+  }
+
+  @action
+  onUsernameKeydown(event) {
+    if (event.key !== "Enter") {
+      return;
+    }
+
+    event.preventDefault();
+    this.cancelUsernameSearch();
+    this.load(1);
+  }
+
+  scheduleUsernameSearch() {
+    this.cancelUsernameSearch();
+    this.usernameSearchTimer = setTimeout(() => {
+      this.usernameSearchTimer = null;
+      this.load(1);
+    }, 300);
+  }
+
+  cancelUsernameSearch() {
+    if (this.usernameSearchTimer) {
+      clearTimeout(this.usernameSearchTimer);
+      this.usernameSearchTimer = null;
+    }
   }
 
   @action
@@ -311,6 +349,7 @@ export default class AdminPluginsShowDiscourseUploadsApprovalController extends 
     if (this.scanTimer) {
       clearTimeout(this.scanTimer);
     }
+    this.cancelUsernameSearch();
     super.willDestroy();
   }
 }
