@@ -24,7 +24,12 @@ RSpec.describe DiscourseUploadsApproval::Query do
     Fabricate(:upload, user: user, original_filename: "image.png")
   end
   let!(:attachment) do
-    Fabricate(:upload, user: user, original_filename: "file.pdf")
+    Fabricate(
+      :upload,
+      user: user,
+      original_filename: "file.pdf",
+      extension: "pdf"
+    )
   end
   let!(:staff_upload) do
     Fabricate(:upload, user: admin, original_filename: "staff.png")

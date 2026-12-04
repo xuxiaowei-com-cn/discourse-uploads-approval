@@ -146,3 +146,29 @@ module ::DiscourseUploadsApproval
     end
   end
 end
+
+# == Schema Information
+#
+# Table name: uploads_approval_reviews
+#
+#  id               :bigint           not null, primary key
+#  exemption_reason :string
+#  file_deleted_at  :datetime
+#  reject_reason    :text
+#  reviewed_at      :datetime
+#  source           :string
+#  status           :string           default("pending"), not null
+#  created_at       :datetime         not null
+#  updated_at       :datetime         not null
+#  reviewer_id      :bigint
+#  upload_id        :bigint           not null
+#  user_id          :bigint
+#
+# Indexes
+#
+#  index_uploads_approval_reviews_on_reviewed_at            (reviewed_at)
+#  index_uploads_approval_reviews_on_reviewer_id            (reviewer_id)
+#  index_uploads_approval_reviews_on_status_and_created_at  (status,created_at)
+#  index_uploads_approval_reviews_on_upload_id              (upload_id) UNIQUE
+#  index_uploads_approval_reviews_on_user_id                (user_id)
+#

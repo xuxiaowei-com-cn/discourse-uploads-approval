@@ -16,3 +16,25 @@ module ::DiscourseUploadsApproval
     validates :upload_id, presence: true
   end
 end
+
+# == Schema Information
+#
+# Table name: uploads_approval_logs
+#
+#  id          :bigint           not null, primary key
+#  action      :string           not null
+#  from_status :string
+#  reason      :text
+#  to_status   :string
+#  created_at  :datetime         not null
+#  updated_at  :datetime         not null
+#  review_id   :bigint
+#  reviewer_id :bigint
+#  upload_id   :bigint           not null
+#
+# Indexes
+#
+#  index_uploads_approval_logs_on_review_id                 (review_id)
+#  index_uploads_approval_logs_on_reviewer_id               (reviewer_id)
+#  index_uploads_approval_logs_on_upload_id_and_created_at  (upload_id,created_at)
+#

@@ -70,8 +70,9 @@ RSpec.describe DiscourseUploadsApproval::Review do
       SiteSetting.uploads_approval_allow_file_deletion = true
       upload.update_column(:url, "/uploads/default/original/1X/review-test.png")
       review = described_class.approve!(upload, admin)
-
-      Discourse.store.expects(:remove_upload).with(upload)
+      store = FileStore::LocalStore.new
+      Discourse.stubs(:store).returns(store)
+      store.expects(:remove_upload).with(upload)
       review.delete_file!(admin, reason: "违规")
 
       expect(review.reload.file_deleted?).to eq(true)

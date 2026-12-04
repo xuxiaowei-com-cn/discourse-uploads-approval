@@ -89,7 +89,9 @@ RSpec.describe "Uploads approval admin API" do
         :url,
         "/uploads/default/original/1X/request-test.png"
       )
-      Discourse.store.expects(:remove_upload).with(upload)
+      store = FileStore::LocalStore.new
+      Discourse.stubs(:store).returns(store)
+      store.expects(:remove_upload).with(upload)
       DiscourseUploadsApproval::Notifier.expects(:notify_rejected).returns(true)
 
       post "/admin/plugins/discourse-uploads-approval/api/uploads/#{upload.id}/reject.json",

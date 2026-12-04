@@ -87,7 +87,12 @@ RSpec.describe DiscourseUploadsApproval::Classifier do
     expect(described_class.call(upload).status).to eq("pending")
 
     attachment =
-      Fabricate(:upload, user: user, original_filename: "document.pdf")
+      Fabricate(
+        :upload,
+        user: user,
+        original_filename: "document.pdf",
+        extension: "pdf"
+      )
     expect(described_class.call(attachment)).to have_attributes(
       status: "exempt",
       reason: "scope"
