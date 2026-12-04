@@ -17,7 +17,13 @@ module ::DiscourseUploadsApproval
         I18n.with_locale(user.effective_locale) do
           file_status =
             I18n.t(
-              file_deleted ? "uploads_approval.notifications.rejected.file_deleted" : "uploads_approval.notifications.rejected.file_kept",
+              (
+                if file_deleted
+                  "uploads_approval.notifications.rejected.file_deleted"
+                else
+                  "uploads_approval.notifications.rejected.file_kept"
+                end
+              )
             )
           reason_text =
             reason.presence ||
@@ -30,8 +36,8 @@ module ::DiscourseUploadsApproval
               filename: upload.original_filename,
               url: relative_url(upload),
               reason: reason_text,
-              file_status: file_status,
-            ),
+              file_status: file_status
+            )
           ]
         end
 
@@ -39,14 +45,15 @@ module ::DiscourseUploadsApproval
         Discourse.system_user,
         archetype: Archetype.private_message,
         target_usernames: user.username,
-        title: title.truncate(SiteSetting.max_topic_title_length, separator: /\s/),
-        raw: body,
+        title:
+          title.truncate(SiteSetting.max_topic_title_length, separator: /\s/),
+        raw: body
       )
 
       true
     rescue => e
       Rails.logger.warn(
-        "[uploads_approval] failed to notify uploader for upload #{upload&.id}: #{e.class}: #{e.message}",
+        "[uploads_approval] failed to notify uploader for upload #{upload&.id}: #{e.class}: #{e.message}"
       )
       false
     end

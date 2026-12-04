@@ -4,7 +4,8 @@ module ::DiscourseUploadsApproval
   class Classifier
     Result = Struct.new(:status, :reason, keyword_init: true)
 
-    IMAGE_EXTENSIONS = (FileHelper.supported_images.to_a + %w[heic heif avif]).uniq.freeze
+    IMAGE_EXTENSIONS =
+      (FileHelper.supported_images.to_a + %w[heic heif avif]).uniq.freeze
 
     def self.call(upload, source: nil)
       return Result.new(status: "skip") if !SiteSetting.uploads_approval_enabled
@@ -30,7 +31,9 @@ module ::DiscourseUploadsApproval
       end
 
       return Result.new(status: "exempt", reason: "scope") if !in_scope?(upload)
-      return Result.new(status: "exempt", reason: "extension") if exempt_extension?(upload)
+      if exempt_extension?(upload)
+        return Result.new(status: "exempt", reason: "extension")
+      end
 
       Result.new(status: "pending")
     end
@@ -82,7 +85,8 @@ module ::DiscourseUploadsApproval
       module_function
 
       def usernames
-        SiteSetting.uploads_approval_exempt_usernames
+        SiteSetting
+          .uploads_approval_exempt_usernames
           .to_s
           .split(/[\s,;|]+/)
           .map(&:strip)
@@ -92,7 +96,9 @@ module ::DiscourseUploadsApproval
       end
 
       def group_ids
-        Array(SiteSetting.uploads_approval_exempt_groups_map).map(&:to_i).reject(&:zero?)
+        Array(SiteSetting.uploads_approval_exempt_groups_map).map(
+          &:to_i
+        ).reject(&:zero?)
       end
 
       def min_trust_level
@@ -103,7 +109,8 @@ module ::DiscourseUploadsApproval
       end
 
       def extensions
-        SiteSetting.uploads_approval_exempt_extensions
+        SiteSetting
+          .uploads_approval_exempt_extensions
           .to_s
           .split(/[\s,;]+/)
           .map { |extension| extension.delete_prefix(".").downcase }

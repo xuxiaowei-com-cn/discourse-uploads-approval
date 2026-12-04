@@ -9,7 +9,9 @@
 
 enabled_site_setting :uploads_approval_enabled
 
-add_admin_route "uploads_approval.title", "discourse-uploads-approval", use_new_show_route: true
+add_admin_route "uploads_approval.title",
+                "discourse-uploads-approval",
+                use_new_show_route: true
 
 register_svg_icon "upload"
 register_svg_icon "images"
@@ -41,7 +43,7 @@ after_initialize do
     ::Upload.include(::DiscourseUploadsApproval::UploadExtension)
 
     ::UploadsController.singleton_class.prepend(
-      ::DiscourseUploadsApproval::UploadsControllerExtension,
+      ::DiscourseUploadsApproval::UploadsControllerExtension
     )
   end
 end

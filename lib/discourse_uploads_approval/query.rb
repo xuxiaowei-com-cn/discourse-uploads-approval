@@ -34,16 +34,23 @@ module ::DiscourseUploadsApproval
 
       if params[:username].present?
         username =
-          ActiveRecord::Base.sanitize_sql_like(params[:username].to_s.strip.first(100))
-        scope = scope.where("users.username ILIKE ?", "%#{username}%") if username.present?
+          ActiveRecord::Base.sanitize_sql_like(
+            params[:username].to_s.strip.first(100)
+          )
+        scope =
+          scope.where(
+            "users.username ILIKE ?",
+            "%#{username}%"
+          ) if username.present?
       end
 
       if params[:q].present?
-        query = "%#{ActiveRecord::Base.sanitize_sql_like(params[:q].to_s.first(100))}%"
+        query =
+          "%#{ActiveRecord::Base.sanitize_sql_like(params[:q].to_s.first(100))}%"
         scope =
           scope.where(
             "uploads.original_filename ILIKE :q OR users.username ILIKE :q",
-            q: query,
+            q: query
           )
       end
 
@@ -53,9 +60,15 @@ module ::DiscourseUploadsApproval
     def apply_file_type(scope, file_type)
       case file_type.to_s
       when "images"
-        scope.where("LOWER(COALESCE(uploads.extension, '')) IN (?)", IMAGE_EXTENSIONS)
+        scope.where(
+          "LOWER(COALESCE(uploads.extension, '')) IN (?)",
+          IMAGE_EXTENSIONS
+        )
       when "attachments"
-        scope.where.not("LOWER(COALESCE(uploads.extension, '')) IN (?)", IMAGE_EXTENSIONS)
+        scope.where.not(
+          "LOWER(COALESCE(uploads.extension, '')) IN (?)",
+          IMAGE_EXTENSIONS
+        )
       else
         scope
       end
@@ -65,7 +78,12 @@ module ::DiscourseUploadsApproval
       case status.to_s
       when "needs_review"
         pending = scope.where(uploads_approval_reviews: { status: "pending" })
-        unreviewed = eligible_unreviewed(scope).where(uploads_approval_reviews: { id: nil })
+        unreviewed =
+          eligible_unreviewed(scope).where(
+            uploads_approval_reviews: {
+              id: nil
+            }
+          )
         pending.or(unreviewed)
       when "unreviewed"
         eligible_unreviewed(scope).where(uploads_approval_reviews: { id: nil })
@@ -90,7 +108,7 @@ module ::DiscourseUploadsApproval
       if group_ids.present?
         scope =
           scope.where.not(
-            user_id: GroupUser.where(group_id: group_ids).select(:user_id),
+            user_id: GroupUser.where(group_id: group_ids).select(:user_id)
           )
       end
 
@@ -109,7 +127,7 @@ module ::DiscourseUploadsApproval
         scope =
           scope.where.not(
             "LOWER(COALESCE(uploads.extension, '')) IN (?)",
-            extensions,
+            extensions
           )
       end
 
@@ -119,9 +137,15 @@ module ::DiscourseUploadsApproval
     def apply_scope(scope)
       case SiteSetting.uploads_approval_review_scope.to_s
       when "images"
-        scope.where("LOWER(COALESCE(uploads.extension, '')) IN (?)", IMAGE_EXTENSIONS)
+        scope.where(
+          "LOWER(COALESCE(uploads.extension, '')) IN (?)",
+          IMAGE_EXTENSIONS
+        )
       when "attachments"
-        scope.where.not("LOWER(COALESCE(uploads.extension, '')) IN (?)", IMAGE_EXTENSIONS)
+        scope.where.not(
+          "LOWER(COALESCE(uploads.extension, '')) IN (?)",
+          IMAGE_EXTENSIONS
+        )
       else
         scope
       end
@@ -135,7 +159,8 @@ module ::DiscourseUploadsApproval
     end
 
     def image?(upload)
-      extension = File.extname(upload.original_filename.to_s).delete_prefix(".").downcase
+      extension =
+        File.extname(upload.original_filename.to_s).delete_prefix(".").downcase
       extension.present? && IMAGE_EXTENSIONS.include?(extension)
     end
   end

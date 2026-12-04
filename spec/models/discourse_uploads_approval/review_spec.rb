@@ -3,8 +3,8 @@
 require "rails_helper"
 
 RSpec.describe DiscourseUploadsApproval::Review do
-  fab!(:upload) { Fabricate(:upload) }
-  fab!(:admin) { Fabricate(:admin) }
+  fab!(:upload)
+  fab!(:admin)
 
   before do
     SiteSetting.uploads_approval_enabled = true
@@ -22,16 +22,16 @@ RSpec.describe DiscourseUploadsApproval::Review do
       expect(review.logs.last).to have_attributes(
         action: "approve",
         from_status: "unreviewed",
-        to_status: "approved",
+        to_status: "approved"
       )
     end
   end
 
   describe ".reject!" do
     it "requires a reason" do
-      expect { described_class.reject!(upload, admin, reason: "") }.to raise_error(
-        ActiveRecord::RecordInvalid,
-      )
+      expect {
+        described_class.reject!(upload, admin, reason: "")
+      }.to raise_error(ActiveRecord::RecordInvalid)
     end
 
     it "records the rejection reason" do
@@ -52,7 +52,7 @@ RSpec.describe DiscourseUploadsApproval::Review do
       expect(review.logs.last).to have_attributes(
         action: "reopen",
         from_status: "approved",
-        to_status: "pending",
+        to_status: "pending"
       )
     end
   end
@@ -61,11 +61,14 @@ RSpec.describe DiscourseUploadsApproval::Review do
     it "is disabled by default" do
       review = described_class.approve!(upload, admin)
 
-      expect { review.delete_file!(admin) }.to raise_error(Discourse::InvalidAccess)
+      expect { review.delete_file!(admin) }.to raise_error(
+        Discourse::InvalidAccess
+      )
     end
 
     it "removes the stored file and keeps the audit record when enabled" do
       SiteSetting.uploads_approval_allow_file_deletion = true
+      upload.update_column(:url, "/uploads/default/original/1X/review-test.png")
       review = described_class.approve!(upload, admin)
 
       Discourse.store.expects(:remove_upload).with(upload)

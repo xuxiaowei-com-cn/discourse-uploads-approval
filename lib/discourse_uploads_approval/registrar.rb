@@ -20,13 +20,13 @@ module ::DiscourseUploadsApproval
         user_id: upload.user_id,
         status: result.status,
         source: source,
-        exemption_reason: result.reason,
+        exemption_reason: result.reason
       )
     rescue ActiveRecord::RecordNotUnique
       # Another request/worker registered the upload first.
     rescue => e
       Rails.logger.warn(
-        "[uploads_approval] failed to register upload #{upload&.id}: #{e.class}: #{e.message}",
+        "[uploads_approval] failed to register upload #{upload&.id}: #{e.class}: #{e.message}"
       )
     end
   end

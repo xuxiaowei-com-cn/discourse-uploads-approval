@@ -14,12 +14,20 @@ module ::DiscourseUploadsApproval
              foreign_key: :review_id,
              dependent: :destroy
 
-    enum :status, { pending: "pending", approved: "approved", rejected: "rejected", exempt: "exempt" }
+    enum :status,
+         {
+           pending: "pending",
+           approved: "approved",
+           rejected: "rejected",
+           exempt: "exempt"
+         }
 
     validates :upload_id, presence: true, uniqueness: true
     validates :status, presence: true, inclusion: { in: STATUSES }
     validate :reject_reason_presence,
-             if: -> { rejected? && (new_record? || will_save_change_to_status?) }
+             if: -> do
+               rejected? && (new_record? || will_save_change_to_status?)
+             end
 
     def self.find_or_initialize_for(upload)
       review = find_or_initialize_by(upload_id: upload.id)
@@ -35,10 +43,16 @@ module ::DiscourseUploadsApproval
         status: "approved",
         reviewer: reviewer,
         reviewed_at: Time.zone.now,
-        reject_reason: nil,
+        reject_reason: nil
       )
       review.save!
-      review.log_action!("approve", previous_status, "approved", reviewer, reason)
+      review.log_action!(
+        "approve",
+        previous_status,
+        "approved",
+        reviewer,
+        reason
+      )
 
       review
     end
@@ -51,10 +65,16 @@ module ::DiscourseUploadsApproval
         status: "rejected",
         reviewer: reviewer,
         reviewed_at: Time.zone.now,
-        reject_reason: reason,
+        reject_reason: reason
       )
       review.save!
-      review.log_action!("reject", previous_status, "rejected", reviewer, reason)
+      review.log_action!(
+        "reject",
+        previous_status,
+        "rejected",
+        reviewer,
+        reason
+      )
 
       review
     end
@@ -67,7 +87,7 @@ module ::DiscourseUploadsApproval
         status: "pending",
         reviewer: reviewer,
         reviewed_at: nil,
-        reject_reason: nil,
+        reject_reason: nil
       )
       review.save!
       review.log_action!("reopen", previous_status, "pending", reviewer, reason)
@@ -82,12 +102,14 @@ module ::DiscourseUploadsApproval
         action: action,
         from_status: from_status,
         to_status: to_status,
-        reason: reason,
+        reason: reason
       )
     end
 
     def delete_file!(reviewer, reason: nil)
-      raise Discourse::InvalidAccess if !SiteSetting.uploads_approval_allow_file_deletion
+      if !SiteSetting.uploads_approval_allow_file_deletion
+        raise Discourse::InvalidAccess
+      end
 
       upload = self.upload
       raise Discourse::NotFound if upload.blank?
@@ -97,7 +119,7 @@ module ::DiscourseUploadsApproval
           Discourse.store.remove_upload(upload)
         rescue => e
           Rails.logger.warn(
-            "[uploads_approval] failed to remove upload #{upload.id}: #{e.class}: #{e.message}",
+            "[uploads_approval] failed to remove upload #{upload.id}: #{e.class}: #{e.message}"
           )
           raise
         end
@@ -117,7 +139,10 @@ module ::DiscourseUploadsApproval
       return if !SiteSetting.uploads_approval_reject_reason_required
       return if reject_reason.present?
 
-      errors.add(:reject_reason, I18n.t("uploads_approval.errors.reason_required"))
+      errors.add(
+        :reject_reason,
+        I18n.t("uploads_approval.errors.reason_required")
+      )
     end
   end
 end

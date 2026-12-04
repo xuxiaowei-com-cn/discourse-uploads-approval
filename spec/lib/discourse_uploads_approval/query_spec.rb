@@ -4,12 +4,11 @@ require "rails_helper"
 
 RSpec.describe DiscourseUploadsApproval::Query do
   fab!(:user) { Fabricate(:user, trust_level: 0) }
-  fab!(:admin) { Fabricate(:admin) }
-  fab!(:image) { Fabricate(:upload, user: user, original_filename: "image.png") }
-  fab!(:attachment) { Fabricate(:upload, user: user, original_filename: "file.pdf") }
-  fab!(:staff_upload) { Fabricate(:upload, user: admin, original_filename: "staff.png") }
+  fab!(:admin)
 
   before do
+    @original_authorized_extensions = SiteSetting.authorized_extensions
+    SiteSetting.authorized_extensions = "#{@original_authorized_extensions}|pdf"
     SiteSetting.uploads_approval_enabled = true
     SiteSetting.uploads_approval_exempt_staff = true
     SiteSetting.uploads_approval_exempt_groups = ""
@@ -19,10 +18,23 @@ RSpec.describe DiscourseUploadsApproval::Query do
     SiteSetting.uploads_approval_review_scope = "all"
   end
 
+  after { SiteSetting.authorized_extensions = @original_authorized_extensions }
+
+  let!(:image) do
+    Fabricate(:upload, user: user, original_filename: "image.png")
+  end
+  let!(:attachment) do
+    Fabricate(:upload, user: user, original_filename: "file.pdf")
+  end
+  let!(:staff_upload) do
+    Fabricate(:upload, user: admin, original_filename: "staff.png")
+  end
+
   def needs_review_ids
-    described_class
-      .apply_status(described_class.with_review, "needs_review")
-      .pluck(:id)
+    described_class.apply_status(
+      described_class.with_review,
+      "needs_review"
+    ).pluck(:id)
   end
 
   it "includes historical uploads without a record" do
@@ -37,7 +49,7 @@ RSpec.describe DiscourseUploadsApproval::Query do
     DiscourseUploadsApproval::Review.create!(
       upload_id: image.id,
       user_id: user.id,
-      status: "pending",
+      status: "pending"
     )
     SiteSetting.uploads_approval_exempt_usernames = user.username
 
@@ -47,15 +59,24 @@ RSpec.describe DiscourseUploadsApproval::Query do
   it "matches a partial username for live username search" do
     partial = user.username.first(3)
 
-    ids = described_class.apply_filters(described_class.base, username: partial).pluck(:id)
+    ids =
+      described_class.apply_filters(
+        described_class.base,
+        username: partial
+      ).pluck(:id)
 
     expect(ids).to include(image.id, attachment.id)
     expect(ids).not_to include(staff_upload.id)
   end
 
   it "filters by file type" do
-    images = described_class.apply_file_type(described_class.base, "images").pluck(:id)
-    attachments = described_class.apply_file_type(described_class.base, "attachments").pluck(:id)
+    images =
+      described_class.apply_file_type(described_class.base, "images").pluck(:id)
+    attachments =
+      described_class.apply_file_type(
+        described_class.base,
+        "attachments"
+      ).pluck(:id)
 
     expect(images).to include(image.id)
     expect(images).not_to include(attachment.id)

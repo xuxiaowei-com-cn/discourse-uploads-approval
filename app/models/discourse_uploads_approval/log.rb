@@ -6,7 +6,9 @@ module ::DiscourseUploadsApproval
 
     ACTIONS = %w[approve reject reopen delete_file].freeze
 
-    belongs_to :review, class_name: "DiscourseUploadsApproval::Review", optional: true
+    belongs_to :review,
+               class_name: "DiscourseUploadsApproval::Review",
+               optional: true
     belongs_to :upload, optional: true
     belongs_to :reviewer, class_name: "User", optional: true
 

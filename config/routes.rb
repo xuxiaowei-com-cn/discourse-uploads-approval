@@ -14,7 +14,8 @@ DiscourseUploadsApproval::Engine.routes.draw do
 end
 
 Discourse::Application.routes.draw do
-  scope "/admin/plugins/discourse-uploads-approval", constraints: AdminConstraint.new do
+  scope "/admin/plugins/discourse-uploads-approval",
+        constraints: AdminConstraint.new do
     get "/uploads(/*path)" => "discourse_uploads_approval/admin#page"
   end
 

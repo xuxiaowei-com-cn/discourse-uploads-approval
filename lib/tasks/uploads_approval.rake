@@ -6,7 +6,7 @@ namespace :uploads_approval do
     result =
       ::DiscourseUploadsApproval::HistoryScanner.start!(
         {},
-        started_by: Discourse.system_user,
+        started_by: Discourse.system_user
       )
 
     if result[:started]

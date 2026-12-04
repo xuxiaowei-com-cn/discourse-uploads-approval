@@ -4,7 +4,15 @@ module ::DiscourseUploadsApproval
   class AdminController < ::Admin::AdminController
     requires_plugin "discourse-uploads-approval"
 
-    ALLOWED_STATUSES = %w[needs_review all unreviewed pending approved rejected exempt].freeze
+    ALLOWED_STATUSES = %w[
+      needs_review
+      all
+      unreviewed
+      pending
+      approved
+      rejected
+      exempt
+    ].freeze
     ALLOWED_FILE_TYPES = %w[all images attachments].freeze
 
     # Serves the Ember admin route. The actual UI is under admin/assets.
@@ -35,15 +43,21 @@ module ::DiscourseUploadsApproval
           .index_by(&:upload_id)
 
       render json: {
-               uploads: uploads.map { |upload| serialize_upload(upload, reviews[upload.id]) },
+               uploads:
+                 uploads.map { |upload|
+                   serialize_upload(upload, reviews[upload.id])
+                 },
                total: total,
                page: page,
                per_page: per_page,
                stats: stats,
                scan: HistoryScanner.status,
-               allow_file_deletion: SiteSetting.uploads_approval_allow_file_deletion,
-               allow_notify_uploader: SiteSetting.uploads_approval_allow_notify_uploader,
-               reject_reason_required: SiteSetting.uploads_approval_reject_reason_required,
+               allow_file_deletion:
+                 SiteSetting.uploads_approval_allow_file_deletion,
+               allow_notify_uploader:
+                 SiteSetting.uploads_approval_allow_notify_uploader,
+               reject_reason_required:
+                 SiteSetting.uploads_approval_reject_reason_required
              }
     end
 
@@ -72,11 +86,15 @@ module ::DiscourseUploadsApproval
       upload = Upload.find(params[:upload_id])
       reason = params[:reason].to_s.strip
       delete_file = ActiveModel::Type::Boolean.new.cast(params[:delete_file])
-      notify_uploader = ActiveModel::Type::Boolean.new.cast(params[:notify_uploader])
+      notify_uploader =
+        ActiveModel::Type::Boolean.new.cast(params[:notify_uploader])
 
       if SiteSetting.uploads_approval_reject_reason_required && reason.blank?
         return(
-          render_json_error(I18n.t("uploads_approval.errors.reason_required"), status: 422)
+          render_json_error(
+            I18n.t("uploads_approval.errors.reason_required"),
+            status: 422
+          )
         )
       end
 
@@ -84,7 +102,7 @@ module ::DiscourseUploadsApproval
         return(
           render_json_error(
             I18n.t("uploads_approval.errors.file_deletion_disabled"),
-            status: 403,
+            status: 403
           )
         )
       end
@@ -98,7 +116,7 @@ module ::DiscourseUploadsApproval
         rescue => e
           delete_error = e.message
           Rails.logger.warn(
-            "[uploads_approval] failed to delete file while rejecting upload #{upload.id}: #{e.class}: #{e.message}",
+            "[uploads_approval] failed to delete file while rejecting upload #{upload.id}: #{e.class}: #{e.message}"
           )
         end
       end
@@ -110,7 +128,7 @@ module ::DiscourseUploadsApproval
             upload,
             reviewer: current_user,
             reason: reason,
-            file_deleted: review.reload.file_deleted?,
+            file_deleted: review.reload.file_deleted?
           )
       end
 
@@ -118,7 +136,7 @@ module ::DiscourseUploadsApproval
                success: true,
                upload: serialize_upload(upload, review),
                notified: notified,
-               delete_error: delete_error,
+               delete_error: delete_error
              }
     rescue ActiveRecord::RecordInvalid => e
       render_json_error(e.record.errors.full_messages.join(", "), status: 422)
@@ -138,7 +156,7 @@ module ::DiscourseUploadsApproval
         return(
           render_json_error(
             I18n.t("uploads_approval.errors.file_deletion_disabled"),
-            status: 403,
+            status: 403
           )
         )
       end
@@ -151,7 +169,7 @@ module ::DiscourseUploadsApproval
       render json: { success: true, upload: serialize_upload(upload, review) }
     rescue => e
       Rails.logger.warn(
-        "[uploads_approval] failed to delete file for upload #{params[:upload_id]}: #{e.class}: #{e.message}",
+        "[uploads_approval] failed to delete file for upload #{params[:upload_id]}: #{e.class}: #{e.message}"
       )
       render_json_error(e.message, status: 422)
     end
@@ -193,7 +211,7 @@ module ::DiscourseUploadsApproval
         to: parse_time(params[:to], end_of_day: true),
         username: params[:username].presence,
         q: params[:q].presence,
-        file_type: file_type_value,
+        file_type: file_type_value
       }
     end
 
@@ -203,7 +221,7 @@ module ::DiscourseUploadsApproval
         to: parse_time(params[:to], end_of_day: true)&.iso8601,
         username: params[:username].presence,
         q: params[:q].presence,
-        file_type: file_type_value,
+        file_type: file_type_value
       }.compact
     end
 
@@ -233,13 +251,16 @@ module ::DiscourseUploadsApproval
       {
         total: Query.base.count,
         today:
-          Query.base.where("uploads.created_at >= ?", Time.zone.now.beginning_of_day).count,
+          Query
+            .base
+            .where("uploads.created_at >= ?", Time.zone.now.beginning_of_day)
+            .count,
         pending: pending_count,
         unreviewed: unreviewed_count,
         needs_review: pending_count + unreviewed_count,
         approved: Review.approved.count,
         rejected: Review.rejected.count,
-        exempt: Review.exempt.count,
+        exempt: Review.exempt.count
       }
     end
 
@@ -250,7 +271,8 @@ module ::DiscourseUploadsApproval
         status: review&.status || "unreviewed",
         original_filename: upload.original_filename,
         filesize: upload.filesize,
-        human_filesize: ActiveSupport::NumberHelper.number_to_human_size(upload.filesize),
+        human_filesize:
+          ActiveSupport::NumberHelper.number_to_human_size(upload.filesize),
         extension: upload.extension,
         width: upload.width,
         height: upload.height,
@@ -266,7 +288,7 @@ module ::DiscourseUploadsApproval
         source: review&.source,
         file_deleted: review&.file_deleted_at.present?,
         file_deleted_at: review&.file_deleted_at&.iso8601,
-        allow_file_deletion: SiteSetting.uploads_approval_allow_file_deletion,
+        allow_file_deletion: SiteSetting.uploads_approval_allow_file_deletion
       }
     end
 
@@ -280,7 +302,7 @@ module ::DiscourseUploadsApproval
         avatar_template: user.avatar_template,
         trust_level: user.trust_level,
         admin: user.admin?,
-        moderator: user.moderator?,
+        moderator: user.moderator?
       }
     end
 
@@ -292,7 +314,7 @@ module ::DiscourseUploadsApproval
         to_status: log.to_status,
         reason: log.reason,
         created_at: log.created_at&.iso8601,
-        reviewer: serialize_user(log.reviewer),
+        reviewer: serialize_user(log.reviewer)
       }
     end
   end

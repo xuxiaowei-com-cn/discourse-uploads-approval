@@ -11,7 +11,7 @@ module Jobs
           last_id: args["last_id"].to_i,
           processed: args["processed"].to_i,
           created: args["created"].to_i,
-          skipped: args["skipped"].to_i,
+          skipped: args["skipped"].to_i
         )
       end
     end

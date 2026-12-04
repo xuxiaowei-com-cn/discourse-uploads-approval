@@ -3,9 +3,11 @@
 require "rails_helper"
 
 RSpec.describe "Uploads approval admin API" do
-  fab!(:admin) { Fabricate(:admin) }
+  fab!(:admin)
   fab!(:user) { Fabricate(:user, trust_level: 0) }
-  fab!(:upload) { Fabricate(:upload, user: user, original_filename: "photo.png") }
+  fab!(:upload) do
+    Fabricate(:upload, user: user, original_filename: "photo.png")
+  end
 
   before do
     SiteSetting.uploads_approval_enabled = true
@@ -28,7 +30,9 @@ RSpec.describe "Uploads approval admin API" do
       expect(response.status).to eq(200)
       json = response.parsed_body
       expect(json["uploads"].map { |row| row["id"] }).to include(upload.id)
-      expect(json["uploads"].find { |row| row["id"] == upload.id }["status"]).to eq("unreviewed")
+      expect(
+        json["uploads"].find { |row| row["id"] == upload.id }["status"]
+      ).to eq("unreviewed")
       expect(json["stats"]["total"]).to be >= 1
     end
 
@@ -48,34 +52,43 @@ RSpec.describe "Uploads approval admin API" do
       post "/admin/plugins/discourse-uploads-approval/api/uploads/#{upload.id}/approve.json"
 
       expect(response.status).to eq(200)
-      expect(DiscourseUploadsApproval::Review.find_by(upload_id: upload.id).status).to eq(
-        "approved",
-      )
+      expect(
+        DiscourseUploadsApproval::Review.find_by(upload_id: upload.id).status
+      ).to eq("approved")
     end
 
     it "requires a rejection reason" do
       post "/admin/plugins/discourse-uploads-approval/api/uploads/#{upload.id}/reject.json",
            params: {
-             reason: "",
+             reason: ""
            }
 
       expect(response.status).to eq(422)
-      expect(DiscourseUploadsApproval::Review.find_by(upload_id: upload.id)).to be_nil
+      expect(
+        DiscourseUploadsApproval::Review.find_by(upload_id: upload.id)
+      ).to be_nil
     end
 
     it "rejects an upload with a reason" do
       post "/admin/plugins/discourse-uploads-approval/api/uploads/#{upload.id}/reject.json",
            params: {
-             reason: "违规内容",
+             reason: "违规内容"
            }
 
       expect(response.status).to eq(200)
       review = DiscourseUploadsApproval::Review.find_by(upload_id: upload.id)
-      expect(review).to have_attributes(status: "rejected", reject_reason: "违规内容")
+      expect(review).to have_attributes(
+        status: "rejected",
+        reject_reason: "违规内容"
+      )
     end
 
     it "can delete the file and notify the uploader when rejecting" do
       SiteSetting.uploads_approval_allow_file_deletion = true
+      upload.update_column(
+        :url,
+        "/uploads/default/original/1X/request-test.png"
+      )
       Discourse.store.expects(:remove_upload).with(upload)
       DiscourseUploadsApproval::Notifier.expects(:notify_rejected).returns(true)
 
@@ -83,7 +96,7 @@ RSpec.describe "Uploads approval admin API" do
            params: {
              reason: "违规内容",
              delete_file: true,
-             notify_uploader: true,
+             notify_uploader: true
            }
 
       expect(response.status).to eq(200)
@@ -97,11 +110,13 @@ RSpec.describe "Uploads approval admin API" do
       post "/admin/plugins/discourse-uploads-approval/api/uploads/#{upload.id}/reject.json",
            params: {
              reason: "违规内容",
-             delete_file: true,
+             delete_file: true
            }
 
       expect(response.status).to eq(403)
-      expect(DiscourseUploadsApproval::Review.find_by(upload_id: upload.id)).to be_nil
+      expect(
+        DiscourseUploadsApproval::Review.find_by(upload_id: upload.id)
+      ).to be_nil
     end
 
     it "reopens a reviewed upload" do
@@ -110,7 +125,9 @@ RSpec.describe "Uploads approval admin API" do
       post "/admin/plugins/discourse-uploads-approval/api/uploads/#{upload.id}/reopen.json"
 
       expect(response.status).to eq(200)
-      expect(DiscourseUploadsApproval::Review.find_by(upload_id: upload.id).status).to eq("pending")
+      expect(
+        DiscourseUploadsApproval::Review.find_by(upload_id: upload.id).status
+      ).to eq("pending")
     end
 
     it "refuses to delete files when the setting is disabled" do

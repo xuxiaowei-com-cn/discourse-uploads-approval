@@ -41,7 +41,7 @@ module ::DiscourseUploadsApproval
           "filters" => filters,
           "started_at" => Time.zone.now.iso8601,
           "finished_at" => Time.zone.now.iso8601,
-          "started_by_id" => started_by&.id,
+          "started_by_id" => started_by&.id
         }
         PluginStore.set(PLUGIN_NAME, KEY, state)
         return { started: false, reason: "empty", status: state }
@@ -58,7 +58,7 @@ module ::DiscourseUploadsApproval
         "started_at" => Time.zone.now.iso8601,
         "finished_at" => nil,
         "started_by_id" => started_by&.id,
-        "error" => nil,
+        "error" => nil
       }
       PluginStore.set(PLUGIN_NAME, KEY, state)
 
@@ -68,7 +68,7 @@ module ::DiscourseUploadsApproval
         last_id: 0,
         processed: 0,
         created: 0,
-        skipped: 0,
+        skipped: 0
       )
 
       { started: true, status: state }
@@ -90,7 +90,8 @@ module ::DiscourseUploadsApproval
           .includes(:user)
           .to_a
 
-      existing_ids = Review.where(upload_id: batch.map(&:id)).pluck(:upload_id).to_set
+      existing_ids =
+        Review.where(upload_id: batch.map(&:id)).pluck(:upload_id).to_set
       now = Time.zone.now
       rows = []
 
@@ -110,7 +111,7 @@ module ::DiscourseUploadsApproval
             status: "pending",
             source: "history",
             created_at: now,
-            updated_at: now,
+            updated_at: now
           }
         else
           skipped += 1
@@ -125,7 +126,7 @@ module ::DiscourseUploadsApproval
         "processed" => processed,
         "created" => created,
         "skipped" => skipped,
-        "last_id" => last_id,
+        "last_id" => last_id
       )
 
       if batch.length >= batch_size
@@ -136,7 +137,7 @@ module ::DiscourseUploadsApproval
           last_id: last_id,
           processed: processed,
           created: created,
-          skipped: skipped,
+          skipped: skipped
         )
       else
         state["state"] = "completed"
@@ -150,7 +151,7 @@ module ::DiscourseUploadsApproval
       failure["finished_at"] = Time.zone.now.iso8601
       PluginStore.set(PLUGIN_NAME, KEY, failure)
       Rails.logger.error(
-        "[uploads_approval] historical scan failed: #{e.class}: #{e.message}\n#{e.backtrace&.first(10)&.join("\n")}",
+        "[uploads_approval] historical scan failed: #{e.class}: #{e.message}\n#{e.backtrace&.first(10)&.join("\n")}"
       )
     end
 
@@ -164,7 +165,7 @@ module ::DiscourseUploadsApproval
         "to" => normalize_time(params[:to]),
         "username" => params[:username].presence,
         "q" => params[:q].presence,
-        "file_type" => file_type,
+        "file_type" => file_type
       }.compact
     end
 
